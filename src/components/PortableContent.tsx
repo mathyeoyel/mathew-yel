@@ -1,6 +1,7 @@
 import { PortableText } from "@portabletext/react";
 import type { PortableTextBlock } from "sanity";
-import { ImageBox } from "@/components/ImageBox";
+import { DetailImage } from "@/components/DetailImage";
+import { contentHeadingId } from "@/lib/contentHeadings";
 
 type Props = {
   value?: PortableTextBlock[];
@@ -10,6 +11,7 @@ type PortableImageValue = {
   asset?: unknown;
   alt?: string;
   caption?: string;
+  _key?: string;
 };
 
 function getPortableImageDimensions(value: PortableImageValue) {
@@ -19,10 +21,32 @@ function getPortableImageDimensions(value: PortableImageValue) {
       }
     | undefined;
 
-  const width = asset?.metadata?.dimensions?.width ?? 1200;
-  const height = asset?.metadata?.dimensions?.height ?? Math.round(width * 0.75);
+  const ref = (value.asset as { _ref?: string } | undefined)?._ref;
+  const dimensions = ref?.match(/-(\d+)x(\d+)-/);
+  const width = asset?.metadata?.dimensions?.width ?? (dimensions ? Number(dimensions[1]) : 1200);
+  const height = asset?.metadata?.dimensions?.height ?? (dimensions ? Number(dimensions[2]) : Math.round(width * 0.75));
 
   return { width, height };
+}
+
+function PortableImage({ image }: { image: PortableImageValue }) {
+  if (!image.asset) return null;
+  const { width, height } = getPortableImageDimensions(image);
+  return (
+    <DetailImage image={{ asset: image.asset, alt: image.alt, caption: image.caption, width, height }}
+      altFallback="Article image" className="portable-image" />
+  );
+}
+
+function chunkContent(value: PortableTextBlock[]) {
+  const chunks: { images: boolean; blocks: PortableTextBlock[] }[] = [];
+  for (const block of value) {
+    const images = block._type === "image";
+    const last = chunks.at(-1);
+    if (last?.images === images) last.blocks.push(block);
+    else chunks.push({ images, blocks: [block] });
+  }
+  return chunks;
 }
 
 export function PortableContent({ value }: Props) {
@@ -30,57 +54,33 @@ export function PortableContent({ value }: Props) {
 
   return (
     <div className="prose-content">
+      {chunkContent(value).map(({ images, blocks }, index) => images ? (
+        <div key={blocks[0]._key ?? index} className={blocks.length > 1 ? "portable-image-grid" : undefined}>
+          {blocks.map((block, i) => <PortableImage key={block._key ?? i} image={block as PortableImageValue} />)}
+        </div>
+      ) : (
       <PortableText
-        value={value}
+        key={blocks[0]._key ?? index}
+        value={blocks}
         components={{
-          types: {
-            image: ({ value }) => {
-              if (!value?.asset) return null;
-
-              const { width, height } = getPortableImageDimensions(value);
-
-              return (
-                <figure className="portable-image">
-                  <div className="portable-image-frame">
-                    <ImageBox
-                      image={{
-                        asset: value.asset,
-                        alt: value.alt,
-                        width,
-                        height
-                      }}
-                      altFallback="Case study image"
-                      width={width}
-                      height={height}
-                      fit="max"
-                      className="portable-image__img"
-                    />
-                  </div>
-                  {value.caption ? (
-                    <figcaption className="portable-image-caption">{value.caption}</figcaption>
-                  ) : null}
-                </figure>
-              );
-            }
-          },
           block: {
-            h2: ({ children }) => (
-              <h2 className="mt-10 text-2xl font-bold tracking-tight text-brand-deep">
+            h2: ({ children, value }) => (
+              <h2 id={contentHeadingId(value._key)} className="mt-8 text-2xl font-bold tracking-tight text-brand-deep">
                 {children}
               </h2>
             ),
-            h3: ({ children }) => (
-              <h3 className="mt-8 text-xl font-bold tracking-tight text-brand-deep">
+            h3: ({ children, value }) => (
+              <h3 id={contentHeadingId(value._key)} className="mt-6 text-xl font-bold tracking-tight text-brand-deep">
                 {children}
               </h3>
             ),
             blockquote: ({ children }) => (
-              <blockquote className="my-8 border-l-4 border-brand-accent pl-5 text-lg font-medium text-brand-body">
+              <blockquote className="my-6 border-l-4 border-brand-accent pl-5 text-lg font-medium text-brand-body">
                 {children}
               </blockquote>
             ),
             normal: ({ children }) => (
-              <p className="mt-5 text-base leading-8 text-brand-body">{children}</p>
+              <p className="mt-4 text-base leading-7 text-brand-body">{children}</p>
             )
           },
           list: {
@@ -105,6 +105,8 @@ export function PortableContent({ value }: Props) {
           }
         }}
       />
+      ))}
     </div>
   );
 }
+

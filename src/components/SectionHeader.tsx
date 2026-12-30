@@ -3,24 +3,25 @@ type Props = {
   title: string;
   description?: string;
   tone?: "light" | "dark";
+  as?: "h1" | "h2";
 };
 
-export function SectionHeader({ eyebrow, title, description, tone = "light" }: Props) {
+export function SectionHeader({ eyebrow, title, description, tone = "light", as: Heading = "h2" }: Props) {
   const isDark = tone === "dark";
 
   return (
-    <div className="section-header mb-8 max-w-3xl md:mb-10">
+    <div className="section-header mb-5 max-w-3xl md:mb-6">
       {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-      <h2
-        className={`mt-4 text-3xl font-black leading-tight tracking-tight md:text-4xl ${
+      <Heading
+        className={`section-heading font-bold tracking-tight ${
           isDark ? "text-white" : "text-brand-deep"
         }`}
       >
         {title}
-      </h2>
+      </Heading>
       {description ? (
         <p
-          className={`mt-4 text-base leading-7 md:leading-8 ${
+          className={`mt-2 text-base leading-7 ${
             isDark ? "text-brand-muted" : "text-brand-body"
           }`}
         >
@@ -30,3 +31,4 @@ export function SectionHeader({ eyebrow, title, description, tone = "light" }: P
     </div>
   );
 }
+

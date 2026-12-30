@@ -20,8 +20,6 @@ export function Footer({ settings, profile }: Props) {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div className="site-footer-brand">
-          <span className="site-footer-accent" aria-hidden="true" />
-          <p className="site-footer-eyebrow">Creative technology from South Sudan</p>
           <h2 className="site-footer-title">
             Mathew<span className="text-brand-accent"> Yel</span>
           </h2>
@@ -65,8 +63,9 @@ export function Footer({ settings, profile }: Props) {
       </div>
 
       <div className="site-footer-bottom">
-        <p>© {new Date().getFullYear()} Mathew Yel. Built with Next.js + Sanity.</p>
+        <p>© {new Date().getFullYear()} Mathew Yel.</p>
       </div>
     </footer>
   );
 }
+

@@ -4,6 +4,8 @@ import { fallbackProfile } from "@/lib/fallbacks";
 import { isSanityConfigured } from "@/sanity/env";
 import type { Profile } from "@/types/content";
 import { SectionHeader } from "@/components/SectionHeader";
+import { ImageBox } from "@/components/ImageBox";
+import { hasImage } from "@/lib/image";
 import { PortableContent } from "@/components/PortableContent";
 
 export const metadata = {
@@ -20,12 +22,18 @@ export default async function AboutPage() {
   const profile = await getProfile();
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-20">
+    <main className="mx-auto max-w-4xl px-5 py-9 md:py-12">
+      <div className="grid items-start gap-5 sm:grid-cols-[1fr_12rem] md:gap-8 mb-6">
       <SectionHeader
+        as="h1"
         eyebrow="About"
         title={profile.name}
         description={profile.shortBio}
       />
+      {hasImage(profile.heroImage) ? (
+        <ImageBox image={profile.heroImage} altFallback={profile.name} width={480} height={480} className="w-full max-h-56 rounded-lg object-cover" hideIfMissing />
+      ) : null}
+      </div>
 
       {profile.fullBio?.length ? (
         <PortableContent value={profile.fullBio} />
@@ -36,13 +44,13 @@ export default async function AboutPage() {
       )}
 
       {profile.currentFocus?.length ? (
-        <section className="mt-14">
+        <section className="mt-8">
           <h2 className="text-2xl font-black text-brand-deep">Current focus</h2>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {profile.currentFocus.map((item) => (
               <div
                 key={item}
-                className="rounded-sm border border-brand-border-light bg-white p-5 text-sm font-semibold text-brand-body"
+                className="rounded-sm border border-brand-border-light bg-brand-light p-3 text-sm font-semibold text-brand-body"
               >
                 {item}
               </div>
@@ -53,3 +61,4 @@ export default async function AboutPage() {
     </main>
   );
 }
+
