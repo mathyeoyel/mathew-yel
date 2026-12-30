@@ -21,10 +21,10 @@ export default async function WorkPage() {
   const projects = await getProjects();
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8 md:py-16">
-      <header className="mb-6 md:mb-10">
-        <h1 className="text-4xl font-black leading-tight tracking-tight text-brand-deep md:text-6xl">
-          Works
+    <main className="site-shell py-9 md:py-12">
+      <header className="mb-4 md:mb-6">
+        <h1 className="section-heading font-bold tracking-tight text-brand-deep">
+          Work
         </h1>
       </header>
 
@@ -36,3 +36,4 @@ export default async function WorkPage() {
     </main>
   );
 }
+

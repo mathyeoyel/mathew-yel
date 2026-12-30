@@ -22,8 +22,9 @@ export default async function BlogPage() {
   const posts = await getPosts();
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-20">
+    <main className="site-shell py-9 md:py-12">
       <SectionHeader
+        as="h1"
         eyebrow="Blog"
         title="Writing and reflections."
         description="Reflections on design, technology, creativity, personal growth, and the lessons I am learning while building from South Sudan."
@@ -43,3 +44,4 @@ export default async function BlogPage() {
     </main>
   );
 }
+

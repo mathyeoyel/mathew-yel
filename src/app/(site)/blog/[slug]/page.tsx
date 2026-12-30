@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { sanityFetch } from "@/sanity/client";
 import { postBySlugQuery } from "@/sanity/queries";
 import { isSanityConfigured } from "@/sanity/env";
 import type { PostDetail } from "@/types/content";
 import { formatDate } from "@/lib/formatDate";
-import { filterValidImages, hasImage } from "@/lib/image";
+import { filterValidImages } from "@/lib/image";
 import { buildShareMetadata, buildSharePageUrl } from "@/lib/shareMetadata";
-import { ImageBox } from "@/components/ImageBox";
+import { DetailImage } from "@/components/DetailImage";
+import { DetailHeader, DetailBody } from "@/components/DetailLayout";
 import { PortableContent } from "@/components/PortableContent";
 import { MediaGallery } from "@/components/MediaGallery";
-import { ShareButtons } from "@/components/ShareButtons";
 
 export const revalidate = 60;
 
@@ -52,65 +51,33 @@ export default async function BlogPostPage({ params }: Props) {
   const shareUrl = buildSharePageUrl(`/blog/${post.slug}`);
 
   return (
-    <main>
-      <section className="mx-auto max-w-4xl px-5 py-16">
-        <Link href="/blog" className="link-accent text-sm">
-          ← Back to blog
-        </Link>
-        <div className="mt-8 flex flex-wrap gap-3 text-xs font-bold uppercase tracking-wide text-brand-muted">
-          {post.category ? <span>{post.category}</span> : null}
+    <main className="detail-page">
+      <DetailHeader
+        backHref="/blog"
+        backLabel="Back to blog"
+        title={post.title}
+        summary={post.excerpt}
+        url={shareUrl}
+        metadata={<>
+          {post.category ? <span className="detail-category">{post.category}</span> : null}
           <span>{formatDate(post.publishedAt)}</span>
           {post.readingTime ? <span>{post.readingTime} min read</span> : null}
-        </div>
-        <h1 className="mt-5 text-4xl font-black tracking-tight text-brand-deep md:text-6xl">
-          {post.title}
-        </h1>
-        {post.excerpt ? (
-          <p className="mt-6 text-lg leading-8 text-brand-body">{post.excerpt}</p>
-        ) : null}
-        <ShareButtons
-          title={post.title}
-          url={shareUrl}
-          description={post.excerpt}
-          variant="light"
-        />
-      </section>
+        </>}
+      />
 
-      {hasImage(post.coverImage) ? (
-        <section className="mx-auto max-w-4xl px-5 pb-10">
-          <figure className="post-cover-detail">
-            <ImageBox
-              image={post.coverImage}
-              altFallback={post.title}
-              width={post.coverImage?.width ?? 1400}
-              height={post.coverImage?.height ?? 800}
-              fit="max"
-              hideIfMissing
-              className="mx-auto h-auto w-full max-h-[420px] object-contain md:max-h-[520px]"
-            />
-            {post.coverImage?.caption ? (
-              <figcaption className="mt-3 text-sm leading-6 text-brand-body">
-                {post.coverImage.caption}
-              </figcaption>
-            ) : null}
-          </figure>
-        </section>
-      ) : null}
+      <div className="site-shell detail-cover">
+        <DetailImage image={post.coverImage} altFallback={post.title} cover />
+      </div>
 
-      <section className="mx-auto max-w-3xl px-5 pb-14 pt-4">
+      <DetailBody value={post.content} extras={galleryImages.length ? [{ id: "post-gallery", text: "More images", level: 2 }] : []}>
         <PortableContent value={post.content} />
-        <ShareButtons
-          title={post.title}
-          url={shareUrl}
-          description={post.excerpt}
-          variant="light"
-          className="mt-12"
-        />
-      </section>
+
+      </DetailBody>
 
       <MediaGallery
         title="More images"
         images={galleryImages}
+        sectionId="post-gallery"
         idPrefix={post._id}
         imageLabel={post.title}
       />

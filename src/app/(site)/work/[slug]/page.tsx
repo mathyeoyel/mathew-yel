@@ -8,10 +8,10 @@ import type { ProjectDetail } from "@/types/content";
 import { formatDate } from "@/lib/formatDate";
 import { filterValidImages } from "@/lib/image";
 import { buildShareMetadata, buildSharePageUrl } from "@/lib/shareMetadata";
-import { ImageBox } from "@/components/ImageBox";
+import { DetailImage } from "@/components/DetailImage";
+import { DetailHeader, DetailBody } from "@/components/DetailLayout";
 import { PortableContent } from "@/components/PortableContent";
 import { MediaGallery } from "@/components/MediaGallery";
-import { ShareButtons } from "@/components/ShareButtons";
 
 export const revalidate = 60;
 
@@ -52,106 +52,46 @@ export default async function ProjectDetailPage({ params }: Props) {
   const shareUrl = buildSharePageUrl(`/work/${project.slug}`);
 
   return (
-    <main>
-      <section className="page-hero-dark">
-        <div className="mx-auto max-w-6xl px-5 py-16">
-          <Link href="/work" className="link-accent-on-dark text-sm">
-            ← Back to work
-          </Link>
-          <h1 className="mt-8 max-w-4xl text-4xl font-black tracking-tight md:text-6xl">
-            {project.title}
-          </h1>
-          {project.summary ? (
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-brand-muted">
-              {project.summary}
-            </p>
-          ) : null}
+    <main className="detail-page">
+      <DetailHeader
+        backHref="/work"
+        backLabel="Back to work"
+        title={project.title}
+        summary={project.summary}
+        url={shareUrl}
+        metadata={project.categories?.length ? project.categories.join(" · ") : project.category}
+        facts={<>
+          {project.role ? <div><dt>Role</dt><dd>{project.role}</dd></div> : null}
+          {project.client ? <div><dt>Client</dt><dd>{project.client}</dd></div> : null}
+          {project.status ? <div><dt>Status</dt><dd className="capitalize">{project.status.replaceAll("-", " ")}</dd></div> : null}
+          {project.startDate ? <div><dt>Started</dt><dd>{formatDate(project.startDate)}</dd></div> : null}
+          {project.projectUrl ? <div><dt>Website</dt><dd><a href={project.projectUrl} target="_blank" rel="noreferrer" className="detail-back">Visit project ↗</a></dd></div> : null}
+        </>}
+      />
 
-          <ShareButtons
-            title={project.title}
-            url={shareUrl}
-            description={project.summary}
-            variant="dark"
-          />
+      <div className="site-shell detail-cover">
+        <DetailImage image={project.coverImage} altFallback={project.title} cover />
+      </div>
 
-          <div className="mt-8 grid gap-4 text-sm text-brand-muted md:grid-cols-4">
-            {project.role ? (
-              <div>
-                <strong className="text-white">Role:</strong>
-                <br />
-                {project.role}
-              </div>
-            ) : null}
-            {project.status ? (
-              <div>
-                <strong className="text-white">Status:</strong>
-                <br />
-                {project.status}
-              </div>
-            ) : null}
-            {project.startDate ? (
-              <div>
-                <strong className="text-white">Started:</strong>
-                <br />
-                {formatDate(project.startDate)}
-              </div>
-            ) : null}
-            {project.projectUrl ? (
-              <div>
-                <strong className="text-white">Link:</strong>
-                <br />
-                <a
-                  href={project.projectUrl}
-                  className="text-brand-accent"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Visit project
-                </a>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-5 py-12">
-        <ImageBox
-          image={project.coverImage}
-          altFallback={project.title}
-          width={1400}
-          height={800}
-          className="h-auto w-full object-cover"
-        />
-      </section>
-
-      <section className="mx-auto max-w-3xl px-5 pb-20">
+      <DetailBody value={project.description} extras={[
+          ...(project.technologies?.length ? [{ id: "project-tools", text: "Tools & technologies", level: 2 }] : []),
+          ...(galleryImages.length ? [{ id: "project-gallery", text: "Project images", level: 2 }] : [])
+        ]}>
         <PortableContent value={project.description} />
-
         {project.technologies?.length ? (
-          <div className="mt-12">
-            <h2 className="text-2xl font-black text-brand-deep">Tools & technologies</h2>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {project.technologies.map((tech) => (
-                <span key={tech} className="tag tag-muted">
-                  {tech}
-                </span>
-              ))}
+          <section className="detail-secondary" id="project-tools">
+            <h2 className="text-xl font-bold">Tools & technologies</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {project.technologies.map((tech) => <span key={tech} className="tag tag-muted">{tech}</span>)}
             </div>
-          </div>
+          </section>
         ) : null}
-
-        <ShareButtons
-          title={project.title}
-          url={shareUrl}
-          description={project.summary}
-          variant="light"
-          className="mt-12"
-        />
-      </section>
+      </DetailBody>
 
       <MediaGallery
         title="Project images"
         images={galleryImages}
+        sectionId="project-gallery"
         idPrefix={project._id}
         imageLabel={project.title}
       />

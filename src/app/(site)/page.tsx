@@ -53,46 +53,15 @@ export default async function HomePage() {
     <main>
       <Hero profile={profile} />
 
-      <section className="home-section home-section--soft">
-        <div className="home-section-inner">
-          <SectionHeader
-            eyebrow="Journey"
-            title="Featured Activities"
-            description="Recent moments from my journey — from product milestones and events to leadership, learning, and community work."
-          />
-
-          {activities.length ? (
-            <div className="home-scroll-row home-scroll-row--cols-3">
-              {activities.map((activity) => (
-                <ActivityCard key={activity._id} activity={activity} compact />
-              ))}
-              <div className="home-scroll-row-end md:hidden" aria-hidden="true" />
-            </div>
-          ) : (
-            <div className="empty-state bg-white">
-              Enable Show on homepage for activities in Sanity Studio to feature them here.
-            </div>
-          )}
-
-          <div className="home-section-footer">
-            <Link href="/activities" className="link-accent">
-              Explore activities →
-            </Link>
-          </div>
-        </div>
-      </section>
-
       <section className="home-section home-section--white">
         <div className="home-section-inner">
           <SectionHeader
-            eyebrow="Work"
             title="Selected Projects"
-            description="Selected projects that reflect my work across design, technology, community platforms, and digital products."
           />
 
           {projects.length ? (
             <div className="home-scroll-row home-scroll-row--cols-3">
-              {projects.map((project) => (
+              {projects.slice(0, 3).map((project) => (
                 <ProjectCard key={project._id} project={project} compact />
               ))}
               <div className="home-scroll-row-end md:hidden" aria-hidden="true" />
@@ -114,9 +83,34 @@ export default async function HomePage() {
       <section className="home-section home-section--soft">
         <div className="home-section-inner">
           <SectionHeader
-            eyebrow="Writing"
+            title="Featured Activities"
+          />
+
+          {activities.length ? (
+            <div className="home-scroll-row home-scroll-row--cols-3">
+              {activities.slice(0, 3).map((activity) => (
+                <ActivityCard key={activity._id} activity={activity} compact />
+              ))}
+              <div className="home-scroll-row-end md:hidden" aria-hidden="true" />
+            </div>
+          ) : (
+            <div className="empty-state bg-white">
+              Enable Show on homepage for activities in Sanity Studio to feature them here.
+            </div>
+          )}
+
+          <div className="home-section-footer">
+            <Link href="/activities" className="link-accent">
+              Explore activities →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="home-section home-section--soft">
+        <div className="home-section-inner">
+          <SectionHeader
             title="Notes, lessons, and reflections."
-            description="Thoughts, lessons, and reflections from building, designing, and growing as a creative technologist."
           />
 
           {posts.length ? (
@@ -144,19 +138,17 @@ export default async function HomePage() {
         <div className="home-section-inner">
           <SectionHeader
             tone="dark"
-            eyebrow="Recognition"
             title="Milestones worth remembering."
-            description="Recognition, leadership roles, and milestones that continue to shape my creative and professional journey."
           />
 
           {awards.length ? (
             <div className="grid gap-4 md:grid-cols-3">
               {awards.map((award) => (
-                <article key={award._id} className="card-dark p-6">
+                <article key={award._id} className="card-dark p-4">
                   <p className="text-sm font-black text-brand-accent">{award.year}</p>
-                  <h3 className="mt-3 text-lg font-black">{award.title}</h3>
+                  <h3 className="mt-2 text-lg font-bold">{award.title}</h3>
                   {award.description ? (
-                    <p className="mt-3 text-sm leading-7 text-brand-muted">{award.description}</p>
+                    <p className="mt-2 text-sm leading-6 text-brand-muted">{award.description}</p>
                   ) : null}
                 </article>
               ))}
@@ -168,6 +160,13 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+      <section className="home-section home-section--white">
+        <div className="home-section-inner flex flex-wrap items-center justify-between gap-4">
+          <h2 className="section-heading font-bold tracking-tight">Let’s build something meaningful.</h2>
+          <Link href="/contact" className="btn-primary">Get in touch</Link>
+        </div>
+      </section>
     </main>
   );
 }
+

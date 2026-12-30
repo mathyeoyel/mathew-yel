@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { SiteSettings } from "@/types/content";
 import { fallbackSettings } from "@/lib/fallbacks";
@@ -15,6 +16,8 @@ export function Header({ settings }: Props) {
     settings?.navigationLinks?.length ? settings.navigationLinks : fallbackSettings.navigationLinks
   );
 
+  const pathname = usePathname();
+  const isActive = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -38,36 +41,38 @@ export function Header({ settings }: Props) {
     };
 
     document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
+    const media = window.matchMedia("(min-width: 768px)");
+    const onResize = () => { if (media.matches) closeMenu(); };
+    onResize();
+    media.addEventListener("change", onResize);
+    if (!media.matches) document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      media.removeEventListener("change", onResize);
       document.body.style.overflow = "";
     };
   }, [menuOpen, closeMenu]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-border-light bg-white relative">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 md:py-4">
+    <header className="site-header sticky top-0 z-40 border-b border-brand-border-light bg-white">
+      <div className="site-shell flex min-h-16 items-center justify-between gap-4">
         <Link href="/" className="shrink-0 text-lg font-black tracking-tight text-brand-deep">
           Mathew<span className="text-brand-accent"> Yel</span>
         </Link>
 
         <nav
-          className="hidden items-center gap-8 text-sm font-semibold text-brand-body md:flex"
+          className="hidden items-center gap-6 text-sm font-semibold text-brand-body md:flex"
           aria-label="Main navigation"
         >
           {nav?.map((item) => (
-            <Link key={item.href} href={item.href} className="transition hover:text-brand-accent">
+            <Link key={item.href} href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="site-nav-link">
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-3">
-          <Link href="/activities" className="btn-primary px-4 py-2 text-sm">
-            Activities
-          </Link>
+        <div className="site-mobile-actions shrink-0">
 
           <button
             ref={menuButtonRef}
@@ -100,6 +105,7 @@ export function Header({ settings }: Props) {
               key={item.href}
               href={item.href}
               className="mobile-nav-link"
+              aria-current={isActive(item.href) ? "page" : undefined}
               onClick={closeMenu}
               tabIndex={menuOpen ? 0 : -1}
             >
@@ -111,3 +117,4 @@ export function Header({ settings }: Props) {
     </header>
   );
 }
+

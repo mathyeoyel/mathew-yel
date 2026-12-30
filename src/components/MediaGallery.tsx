@@ -11,6 +11,7 @@ type Props = {
   className?: string;
   imageLabel?: string;
   idPrefix?: string;
+  sectionId?: string;
 };
 
 export function MediaGallery({
@@ -18,7 +19,8 @@ export function MediaGallery({
   images,
   className = "",
   imageLabel = "Image",
-  idPrefix = "media-gallery"
+  idPrefix = "media-gallery",
+  sectionId
 }: Props) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -43,9 +45,9 @@ export function MediaGallery({
 
   return (
     <>
-      <section className={`mx-auto max-w-6xl px-5 pb-20 ${className}`.trim()}>
-        <h2 className="text-2xl font-black text-brand-deep">{title}</h2>
-        <div className={`${scrollClassName} mt-6`}>
+      <section id={sectionId} className={`site-shell detail-gallery ${className}`.trim()}>
+        <h2 className="text-2xl font-bold text-brand-deep">{title}</h2>
+        <div className={`${scrollClassName} mt-4`}>
           {images.map((image, index) => (
             <figure
               key={image._key || `${idPrefix}-gallery-${index}`}
@@ -87,3 +89,4 @@ export function MediaGallery({
     </>
   );
 }
+

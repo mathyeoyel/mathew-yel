@@ -8,10 +8,10 @@ import type { ActivityDetail } from "@/types/content";
 import { formatDate } from "@/lib/formatDate";
 import { filterValidImages } from "@/lib/image";
 import { buildShareMetadata, buildSharePageUrl } from "@/lib/shareMetadata";
-import { ImageBox } from "@/components/ImageBox";
+import { DetailImage } from "@/components/DetailImage";
+import { DetailHeader, DetailBody } from "@/components/DetailLayout";
 import { PortableContent } from "@/components/PortableContent";
 import { MediaGallery } from "@/components/MediaGallery";
-import { ShareButtons } from "@/components/ShareButtons";
 
 export const revalidate = 60;
 
@@ -52,75 +52,41 @@ export default async function ActivityDetailPage({ params }: Props) {
   const shareUrl = buildSharePageUrl(`/activities/${activity.slug}`);
 
   return (
-    <main>
-      <section className="page-hero-dark">
-        <div className="mx-auto max-w-5xl px-5 py-16">
-          <Link href="/activities" className="link-accent-on-dark text-sm">
-            ← Back to activities
-          </Link>
-          <div className="mt-8 flex flex-wrap gap-3 text-xs font-black uppercase tracking-wide">
-            {activity.category ? <span className="text-brand-accent">{activity.category}</span> : null}
-            <span className="text-brand-muted">{formatDate(activity.activityDate)}</span>
-            {activity.location ? <span className="text-brand-muted">{activity.location}</span> : null}
-          </div>
-          <h1 className="mt-5 max-w-4xl text-4xl font-black tracking-tight md:text-6xl">
-            {activity.title}
-          </h1>
-          {activity.shortDescription ? (
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-brand-muted">
-              {activity.shortDescription}
-            </p>
-          ) : null}
-          <ShareButtons
-            title={activity.title}
-            url={shareUrl}
-            description={activity.shortDescription}
-            variant="dark"
-          />
-        </div>
-      </section>
+    <main className="detail-page">
+      <DetailHeader
+        backHref="/activities"
+        backLabel="Back to activities"
+        title={activity.title}
+        summary={activity.shortDescription}
+        url={shareUrl}
+        metadata={<>
+          {activity.category ? <span className="detail-category">{activity.category}</span> : null}
+          <span>{formatDate(activity.activityDate)}</span>
+          {activity.location ? <span>{activity.location}</span> : null}
+        </>}
+      />
 
-      <section className="mx-auto max-w-5xl px-5 py-12">
-        <ImageBox
-          image={activity.coverImage}
-          altFallback={activity.title}
-          width={1400}
-          height={800}
-          className="h-auto w-full object-cover"
-        />
-      </section>
+      <div className="site-shell detail-cover">
+        <DetailImage image={activity.coverImage} altFallback={activity.title} cover />
+      </div>
 
-      <section className="mx-auto max-w-3xl px-5 pb-20">
+      <DetailBody value={activity.content} extras={galleryImages.length ? [{ id: "activity-gallery", text: "More images", level: 2 }] : []}>
         <PortableContent value={activity.content} />
-
         {activity.relatedProject ? (
-          <div className="mt-12 border border-brand-border-light bg-brand-light p-6">
-            <p className="eyebrow tracking-wide">Related project</p>
-            <h2 className="mt-2 text-xl font-black text-brand-deep">
-              <Link href={`/work/${activity.relatedProject.slug}`} className="hover:text-brand-accent">
-                {activity.relatedProject.title}
-              </Link>
+          <section className="detail-secondary rounded-lg border border-brand-border-light p-4">
+            <p className="text-sm font-medium text-brand-body">Related project</p>
+            <h2 className="mt-1 text-lg font-bold">
+              <Link href={`/work/${activity.relatedProject.slug}`} className="detail-back">{activity.relatedProject.title} ↗</Link>
             </h2>
-            {activity.relatedProject.summary ? (
-              <p className="mt-2 text-sm leading-7 text-brand-body">
-                {activity.relatedProject.summary}
-              </p>
-            ) : null}
-          </div>
+            {activity.relatedProject.summary ? <p className="mt-2 text-sm leading-6 text-brand-body">{activity.relatedProject.summary}</p> : null}
+          </section>
         ) : null}
-
-        <ShareButtons
-          title={activity.title}
-          url={shareUrl}
-          description={activity.shortDescription}
-          variant="light"
-          className="mt-12"
-        />
-      </section>
+      </DetailBody>
 
       <MediaGallery
         title="More images"
         images={galleryImages}
+        sectionId="activity-gallery"
         idPrefix={activity._id}
         imageLabel={activity.title}
       />

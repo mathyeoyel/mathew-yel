@@ -135,7 +135,7 @@ export const projectBySlugQuery = groq`
     "slug": slug.current,
     summary,
     description,
-    coverImage{${imageFields}},
+    coverImage{${coverImageFields}},
     "galleryImages": quickGalleryImages[]{${quickGalleryImageFields}},
     role,
     status,
@@ -218,7 +218,7 @@ export const activityBySlugQuery = groq`
     location,
     shortDescription,
     content,
-    coverImage{${imageFields}},
+    coverImage{${coverImageFields}},
     "galleryImages": quickGalleryImages[]{${quickGalleryImageFields}},
     featured,
     seo,
@@ -291,3 +291,4 @@ export const featuredAwardsQuery = groq`
     featured
   }
 `;
+

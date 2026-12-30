@@ -74,6 +74,7 @@ export function ShareButtons({
   className = ""
 }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const [canNativeShare, setCanNativeShare] = useState(false);
 
   useEffect(() => {
@@ -87,10 +88,12 @@ export function ShareButtons({
   const handleCopy = useCallback(async () => {
     try {
       await navigator.clipboard.writeText(url);
+      setCopyError(false);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
+      setCopyError(true);
     }
   }, [url]);
 
@@ -117,28 +120,16 @@ export function ShareButtons({
 
   return (
     <div className={`share-buttons ${variantClass} ${className}`.trim()} aria-label="Share this page">
-      <p className="share-buttons-label">Share</p>
       <div className="share-buttons-row">
-        <button
-          type="button"
-          className="share-buttons-action"
-          onClick={handleNativeShare}
-          aria-label={canNativeShare ? "Share this page" : "Copy link to share"}
-        >
-          <ShareIcon />
-          <span>{canNativeShare ? "Share" : "Copy"}</span>
-        </button>
-
-        <button
-          type="button"
-          className="share-buttons-action"
-          onClick={handleCopy}
-          aria-label="Copy link"
-        >
-          <CopyIcon />
-          <span>{copied ? "Copied" : "Copy link"}</span>
-        </button>
-
+        <details className="share-menu">
+          <summary className="share-buttons-action"><ShareIcon /> Share</summary>
+          <div className="share-menu-panel">
+            {canNativeShare ? (
+              <button type="button" className="share-buttons-action" onClick={handleNativeShare}>
+                <ShareIcon /> More sharing options
+              </button>
+            ) : null}
+            <div className="share-buttons-row">
         <a
           href={`https://wa.me/?text=${whatsAppText}`}
           className="share-buttons-action"
@@ -182,7 +173,16 @@ export function ShareButtons({
           <XIcon />
           <span className="sr-only">X</span>
         </a>
+            </div>
+          </div>
+        </details>
+        <button type="button" className="share-buttons-action" onClick={handleCopy}>
+          <CopyIcon />
+          <span>{copied ? "Copied!" : "Copy link"}</span>
+        </button>
+        <span className="sr-only" role="status">{copied ? "Link copied" : ""}</span>
       </div>
+      {copyError ? <p role="status" className="mt-2 text-xs">Copy failed. You can copy the address from your browser.</p> : null}
     </div>
   );
 }

@@ -18,11 +18,6 @@ type Props = {
 export function WorkBrowser({ projects }: Props) {
   const [activeFilter, setActiveFilter] = useState<WorkCategoryFilter>("All");
 
-  const featuredProjects = useMemo(
-    () => projects.filter((project) => project.featured).slice(0, 6),
-    [projects]
-  );
-
   const filteredProjects = useMemo(
     () => projects.filter((project) => projectMatchesCategory(project, activeFilter)),
     [projects, activeFilter]
@@ -30,35 +25,7 @@ export function WorkBrowser({ projects }: Props) {
 
   return (
     <div className="work-browser">
-      {featuredProjects.length ? (
-        <section className="work-browser-section" aria-labelledby="featured-work-heading">
-          <div className="work-browser-section-header">
-            <h2 id="featured-work-heading" className="work-browser-heading">
-              Featured Work
-            </h2>
-          </div>
-          <div className="-mx-5 flex items-start gap-5 overflow-x-auto overflow-y-visible px-5 pb-3 no-scrollbar snap-x snap-mandatory md:mx-0 md:grid md:grid-cols-2 md:items-stretch md:gap-6 md:px-0 md:pb-0 md:overflow-visible lg:grid-cols-3">
-            {featuredProjects.map((project) => (
-              <div key={project._id} className="flex min-w-[82%] snap-start md:min-w-0">
-                <ProjectCardComponent
-                  project={project}
-                  variant="featured-carousel"
-                  showReadMore
-                  className="h-full w-full"
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      <section className="work-browser-section" aria-labelledby="browse-work-heading">
-        <div className="work-browser-section-header">
-          <h2 id="browse-work-heading" className="work-browser-heading">
-            Browse work
-          </h2>
-        </div>
-
+      <section className="work-browser-section" aria-label="Browse work">
         <div className="work-filter-scroll no-scrollbar">
           <div className="work-filter-tabs" role="group" aria-label="Filter projects by category">
             {WORK_CATEGORIES.map((category) => {
@@ -94,8 +61,9 @@ export function WorkBrowser({ projects }: Props) {
           </div>
         </div>
 
+        <p className="text-sm text-brand-body" role="status">{filteredProjects.length} {filteredProjects.length === 1 ? "project" : "projects"}</p>
         {filteredProjects.length ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.map((project) => (
               <ProjectCardComponent key={project._id} project={project} />
             ))}
@@ -109,3 +77,4 @@ export function WorkBrowser({ projects }: Props) {
     </div>
   );
 }
+

@@ -12,49 +12,41 @@ export function Hero({ profile }: Props) {
 
   return (
     <section className="section-dark">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.1fr_0.9fr] md:gap-12 md:pb-28 md:pt-20">
+      <div className="site-shell hero-layout grid items-center gap-6 py-8 md:grid-cols-[1.2fr_0.8fr] md:gap-12 md:py-12">
         <div className="order-1">
           <p className="eyebrow tracking-[0.28em]">
             {data.location || "Juba, South Sudan"}
           </p>
-          <h1 className="mt-4 max-w-4xl text-3xl font-black leading-tight tracking-tight sm:text-4xl md:mt-5 md:text-6xl">
+          <h1 className="hero-heading mt-3 font-bold tracking-tight">
             {data.headline}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-7 text-brand-muted sm:text-lg sm:leading-8 md:mt-6">
+          <p className="mt-3 max-w-xl text-base leading-7 text-brand-muted">
             {data.shortBio}
           </p>
 
-          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:gap-4">
-            <Link href={data.ctaPrimary?.href || "/work"} className="btn-primary w-full sm:w-auto">
+          <div className="mt-5 flex flex-wrap gap-2 sm:gap-3">
+            <Link href={data.ctaPrimary?.href || "/work"} className="btn-primary">
               {data.ctaPrimary?.text || "View My Work"}
             </Link>
-            <Link href={data.ctaSecondary?.href || "/activities"} className="btn-secondary w-full sm:w-auto">
+            <Link href={data.ctaSecondary?.href || "/activities"} className="btn-secondary">
               {data.ctaSecondary?.text || "Follow My Journey"}
             </Link>
           </div>
 
-          {data.currentFocus?.length ? (
-            <div className="mt-8 grid gap-3 sm:mt-10 sm:grid-cols-2">
-              {data.currentFocus.map((focus) => (
-                <div key={focus} className="focus-chip">
-                  {focus}
-                </div>
-              ))}
-            </div>
-          ) : null}
         </div>
 
-        <div className="order-2 border border-brand-border bg-[#1a1a1a]">
+        <div className="order-2 overflow-hidden rounded-lg bg-[#1a1a1a]">
           <ImageBox
             image={data.heroImage}
             altFallback={data.name}
             width={900}
             height={1100}
             variant="dark"
-            className="aspect-[4/5] w-full object-cover sm:aspect-[5/6] md:h-[480px] md:aspect-auto"
+            className="hero-portrait w-full object-cover object-center"
           />
         </div>
       </div>
     </section>
   );
 }
+
