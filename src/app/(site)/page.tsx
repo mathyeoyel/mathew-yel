@@ -145,19 +145,22 @@ export default async function HomePage() {
             <div className="grid gap-4 md:grid-cols-3">
               {awards.map((award) => (
                 <article key={award._id} className="card-dark p-4">
-                  <p className="text-sm font-black text-brand-accent">{award.year}</p>
+                  <p className="text-sm font-black text-brand-accent">{award.year || award.date?.slice(0, 4)}</p>
                   <h3 className="mt-2 text-lg font-bold">{award.title}</h3>
-                  {award.description ? (
-                    <p className="mt-2 text-sm leading-6 text-brand-muted">{award.description}</p>
+                  {award.organization || award.milestoneSummary || award.description ? (
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-brand-muted">
+                      {award.milestoneSummary || award.organization || award.description}
+                    </p>
                   ) : null}
                 </article>
               ))}
             </div>
-          ) : (
-            <div className="empty-state-dark">
-              Add awards and recognition in Sanity Studio.
-            </div>
-          )}
+          ) : null}
+          <div className="home-section-footer">
+            <Link href="/about#recognition" className="link-accent-on-dark">
+              View all recognitions →
+            </Link>
+          </div>
         </div>
       </section>
       <section className="home-section home-section--white">

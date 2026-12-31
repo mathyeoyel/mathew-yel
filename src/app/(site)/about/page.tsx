@@ -1,12 +1,13 @@
 import { sanityFetch } from "@/sanity/client";
-import { profileQuery } from "@/sanity/queries";
+import { allAwardsQuery, profileQuery } from "@/sanity/queries";
 import { fallbackProfile } from "@/lib/fallbacks";
 import { isSanityConfigured } from "@/sanity/env";
-import type { Profile } from "@/types/content";
+import type { Award, Profile } from "@/types/content";
 import { SectionHeader } from "@/components/SectionHeader";
 import { ImageBox } from "@/components/ImageBox";
 import { hasImage } from "@/lib/image";
 import { PortableContent } from "@/components/PortableContent";
+import { RecognitionBrowser } from "@/components/RecognitionBrowser";
 
 export const metadata = {
   title: "About",
@@ -19,7 +20,10 @@ async function getProfile(): Promise<Profile> {
 }
 
 export default async function AboutPage() {
-  const profile = await getProfile();
+  const [profile, awards] = await Promise.all([
+    getProfile(),
+    isSanityConfigured ? sanityFetch<Award[]>(allAwardsQuery) : Promise.resolve([])
+  ]);
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-9 md:py-12">
@@ -58,6 +62,12 @@ export default async function AboutPage() {
           </div>
         </section>
       ) : null}
+      <section id="recognition" className="mt-8 scroll-mt-24 border-t border-brand-border-light pt-7" aria-labelledby="recognition-heading">
+        <h2 id="recognition-heading" className="section-heading mb-4 font-bold tracking-tight text-brand-deep">
+          Awards &amp; Recognition
+        </h2>
+        <RecognitionBrowser awards={awards} />
+      </section>
     </main>
   );
 }

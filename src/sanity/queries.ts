@@ -277,8 +277,26 @@ export const postBySlugQuery = groq`
   }
 `;
 
+// Keep existing homepage entries until their new display toggle is explicitly set.
+const legacyMilestoneCategory = `(!defined(category) || category in ["Award", "Recognition", "Program", "Speaking", "Leadership", "Community"])`;
+
 export const featuredAwardsQuery = groq`
-  *[_type == "award"] | order(featured desc, year desc)[0...6]{
+  *[
+    _type == "award" &&
+    (showOnHomepage == true || (!defined(showOnHomepage) && ${legacyMilestoneCategory}))
+  ] | order(featured desc, year desc, date desc, title asc)[0...6]{
+    _id,
+    title,
+    organization,
+    year,
+    date,
+    description,
+    milestoneSummary
+  }
+`;
+
+export const allAwardsQuery = groq`
+  *[_type == "award"] | order(year desc, date desc, title asc){
     _id,
     title,
     organization,
@@ -287,8 +305,9 @@ export const featuredAwardsQuery = groq`
     description,
     category,
     image{${imageFields}},
+    "certificateUrl": certificateFile.asset->url,
     link,
-    featured
+    relatedProject->{title, "slug": slug.current},
+    relatedActivity->{title, "slug": slug.current, "status": status}
   }
 `;
-
