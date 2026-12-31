@@ -1449,3 +1449,9 @@ a {
 .activity-filter { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .activity-filter span { font-size: .75rem; font-weight: 600; color: var(--ink-secondary); }
 .activity-filter select { min-height: 44px; max-width: 100%; border-radius: 6px; border: 1px solid var(--color-brand-border-light); background: #fff; padding: .55rem 1.75rem .55rem .75rem; font-size: .875rem; }
+
+/* Compact recognition cards on the About page. */
+.recognition-card { display: flex; flex-direction: column; border-radius: 8px; }
+.recognition-link { display: inline-flex; align-items: center; gap: .25rem; min-height: 36px; color: var(--accent-ink); font-size: .8125rem; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.recognition-link:hover { color: var(--color-brand-deep); }
+.recognition-link:focus-visible { outline: 2px solid var(--color-brand-accent); outline-offset: 3px; }

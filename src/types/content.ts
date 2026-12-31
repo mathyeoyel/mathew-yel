@@ -125,8 +125,12 @@ export type Award = {
   description?: string;
   category?: string;
   image?: ImageWithAlt;
+  certificateUrl?: string;
   link?: string;
   featured?: boolean;
+  milestoneSummary?: string;
+  relatedProject?: { title: string; slug: string };
+  relatedActivity?: { title: string; slug: string; status?: string };
 };
 
 export type SiteSocialPlatform =
